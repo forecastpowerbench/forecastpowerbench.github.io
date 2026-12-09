@@ -101,6 +101,14 @@
     .fig-inference p { margin:0; color:#2f4d4b; font-size:.9rem; line-height:1.7; }
     .figure-source { display:inline-flex; align-items:center; gap:.35rem; margin-top:.9rem; color:var(--accent); font-size:.8rem; font-weight:700; text-decoration:none; }
     .figure-source:hover { text-decoration:underline; }
+    .finding-card { transition:border-color .2s ease,box-shadow .2s ease; }
+    .info-card.finding-card.is-linked { border-color:#9fb2f2; box-shadow:0 0 0 3px rgba(73,104,232,.12); }
+    .callout.finding-card.is-linked { box-shadow:0 0 0 3px rgba(22,166,161,.15); }
+    .finding-figs { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.9rem; }
+    .finding-fig-btn { display:inline-flex; align-items:center; padding:.3rem .7rem; border:1px solid #d8deea; border-radius:99px; background:#fff; color:#4057bd; font:600 .76rem Inter,system-ui,sans-serif; cursor:pointer; text-decoration:none; transition:border-color .15s ease,background .15s ease; }
+    .finding-fig-btn:hover { border-color:var(--accent); background:#f3f5ff; color:#4057bd; }
+    .finding-fig-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .findings-figs-head { margin-top:2.8rem; margin-bottom:.5rem; font-size:1.3rem; font-weight:800; letter-spacing:-.02em; }
     @media(max-width:560px) {
       .fig-toolbar { padding:.7rem 1rem; }
       .fig-dots { order:3; width:100%; justify-content:center; }
@@ -285,14 +293,11 @@
     <nav class="nav-inner" aria-label="Main navigation">
       <a class="brand" href="#top">Forecast<span>Power</span>Bench</a>
       <div class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#methodology">Metrics</a>
-        <a href="#measurement-setup">Protocol</a>
-        <a href="#workloads">Workloads</a>
-        <a href="#findings">Findings</a>
+        <a href="#measurement-setup">Measurement</a>
+        <a href="#workloads">Experiment design</a>
+        <a href="#findings">Findings &amp; figures</a>
         <a href="#ranker">Explorer</a>
         <a href="#efficiency-map">Efficiency map</a>
-        <a href="#results">Figures</a>
         <a href="#reproducibility">Reproduce</a>
       </div>
     </nav>
@@ -309,7 +314,7 @@
           model architecture, and hardware shape throughput, energy consumption, and memory requirements.
         </p>
         <div class="hero-actions">
-          <a class="button primary is-medium is-rounded" href="#results">Explore benchmark results</a>
+          <a class="button primary is-medium is-rounded" href="#findings">See key findings</a>
           <a class="button secondary is-medium is-rounded" href="https://anonymous.4open.science/r/ForecastPowerbench-C810" target="_blank" rel="noopener"> <span aria-hidden="true">↗</span>&nbsp; Code and data</a>
           <a class="button secondary is-medium is-rounded" href="https://anonymous.4open.science/r/ForecastPowerbench-C810" target="_blank" rel="noopener">Read the paper</a>
         </div>
@@ -322,76 +327,23 @@
       </div>
     </section>
 
-    <section class="section-pad" id="overview">
-      <div class="section-wrap">
-        <div class="section-kicker">Overview</div>
-        <h2 class="section-title">Accuracy alone does not tell the whole story</h2>
-        <p class="section-intro">
-          Forecasting accuracy is only one part of deployment suitability. ForecastPowerBench evaluates 10 time-series foundation models across four NVIDIA platforms, measuring how context length, forecast horizon, batch size, and hardware affect inference throughput, energy per forecast, memory use, and feasibility.
-        </p>
-        <div class="grid-3">
-          <article class="info-card">
-            <div class="icon-box">01</div>
-            <h3>Workload-aware evaluation</h3>
-            <p>Vary context length, forecast horizon, and batch size to expose how inference behavior changes across forecasting workloads.</p>
-          </article>
-          <article class="info-card">
-            <div class="icon-box">02</div>
-            <h3>Efficiency beyond throughput</h3>
-            <p>Consider throughput, energy per forecast, and peak memory together rather than treating speed as the only deployment criterion.</p>
-          </article>
-          <article class="info-card">
-            <div class="icon-box">03</div>
-            <h3>Across hardware platforms</h3>
-            <p>Compare model behavior on a high-end accelerator, workstation GPUs, and an edge platform, while accounting for platform-specific constraints.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-pad section-soft" id="methodology">
-      <div class="section-wrap">
-        <div class="section-kicker">Metrics</div>
-        <h2 class="section-title">What ForecastPowerBench measures</h2>
-        <p class="section-intro">ForecastPowerBench combines software-instrumented inference measurements with GPU-device telemetry. Throughput and timing are measured around the benchmark execution path; energy is reported from the GPU power domain only, not as whole-machine or wall-plug energy.</p>
-        <div class="metric-grid">
-          <div class="metric"><strong>Throughput</strong><span>Forecast windows processed per second; optionally report forecast points per second.</span></div>
-          <div class="metric"><strong>Energy per Forecast (EPF)</strong><span>GPU-reported energy during the measurement interval divided by the number of forecast windows completed.</span></div>
-          <div class="metric"><strong>Peak memory</strong><span>Maximum observed memory use within the documented measurement scope.</span></div>
-          <div class="metric"><strong>GPU power</strong><span>Power telemetry from the GPU-reported measurement domain; it is not a measurement of total system power.</span></div>
-        </div>
-        <div class="callout">
-          <strong>Energy measurement scope.</strong> The current benchmark reports GPU-domain energy from software-accessible device telemetry. It does not measure CPU energy, display, storage, fans, peripherals, or total system/wall-plug energy. GPU power readings should not be interpreted as whole-machine energy consumption.
-        </div>
-        <div class="grid-2">
-          <div class="info-card">
-            <h3>Energy per Forecast</h3>
-            <p>EPF is the GPU-reported energy consumed during the timed inference interval, normalized by the number of forecast windows completed in that interval.</p>
-            <div class="measurement-equation" style="margin-top:1rem">\[\mathrm{EPF}\ [\mathrm{J/forecast}] = \frac{E_{\mathrm{GPU}}}{N_{\mathrm{forecast}}}\]</div>
-          </div>
-          <div class="info-card">
-            <h3>Fair comparisons</h3>
-            <p>Record the workload configuration, warm-up policy, measurement duration, repeat identifiers, power mode, telemetry scope, and run status. Report variability across repeated measurements.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    
 <section class="section-pad" id="measurement-setup">
   <div class="section-wrap">
-    <div class="section-kicker">Measurement protocol</div>
-    <h2 class="section-title">How each inference run is measured</h2>
+    <div class="section-kicker">Measurement setup</div>
+    <h2 class="section-title">Measurement setup and timeline</h2>
     <p class="section-intro measurement-intro">
+      ForecastPowerBench combines software-instrumented inference measurements with GPU-device telemetry.
       Each run fixes a model, GPU, context length, forecast horizon, and batch size. Two warm-up rounds are
       excluded, then five measurement rounds of 300 inference batches each are timed while GPU telemetry is sampled.
     </p>
 
     <figure class="measurement-overview">
-      <img src="static/images/overview.png"
-           alt="Gantt-style measurement timeline showing initialization, excluded warm-up, measured inference, concurrent GPU monitoring, and metric computation"
-           loading="lazy" decoding="async">
-      <figcaption>Measurement timeline for one model–workload–hardware configuration. The measured interval begins after warm-up and ends when the timed inference work is complete. Memory is reported in GB in all results on this page.</figcaption>
+      <a href="static/images/Measurement-Timeline.png" target="_blank" rel="noopener" aria-label="Open the measurement timeline in full size">
+        <img src="static/images/Measurement-Timeline.png"
+             alt="Measurement timeline for one inference run: initialization, excluded warm-up, R repetitions of K measured inference batches over the interval from t_w to t_1, then release and sync, cooldown, and the next configuration, with GPU power, GPU memory, and forecast-counter traces aligned underneath"
+             decoding="async">
+      </a>
+      <figcaption>Measurement timeline for one run of a TSFM at \((L_c, L_h, B)\). Only the interval \([t_w, t_1]\) is measured: here \(W = 2\) warm-up rounds, then \(R = 5\) repetitions of \(K = 300\) batches. GPU power \(P(t)\), GPU memory \(M(t)\), and the forecast counter \(N(t)\) are recorded over this interval. Release, sync, and cooldown come before the next configuration. Memory is reported in GB in all results on this page.</figcaption>
     </figure>
 
     <div class="measurement-scope-banner">
@@ -446,8 +398,8 @@
       <article class="measurement-formula">
         <span class="formula-label">GPU energy</span>
         <h3>Energy per Forecast</h3>
-        <div class="measurement-equation">\[\mathrm{EPF} = \frac{1}{N_{\mathrm{forecast}}}\int_{t_w}^{t_1} P_{\mathrm{GPU}}(t)\,dt\]</div>
-        <p>GPU energy \(E_{\mathrm{GPU}}\), the trapezoidal integral of GPU power \(P_{\mathrm{GPU}}\) sampled every 50&nbsp;ms, divided by completed forecasts. Reported in J/forecast.</p>
+        <div class="measurement-equation">\[\begin{aligned} E_{\mathrm{GPU}} &amp;= \sum_{k=1}^{n} \frac{P_{k-1}+P_k}{2}\,\Delta\tau_k \\ \mathrm{EPF} &amp;= \frac{E_{\mathrm{GPU}}}{N_{\mathrm{forecast}}} \end{aligned}\]</div>
+        <p>Trapezoidal rule over the NVML power samples \(P_k = P_{\mathrm{GPU}}(\tau_k)\), taken every \(\Delta\tau_k = \tau_k - \tau_{k-1} \approx 50\)&nbsp;ms from \(\tau_0 = t_w\) to \(\tau_n = t_1\). GPU energy divided by completed forecasts, in J/forecast.</p>
       </article>
       <article class="measurement-formula">
         <span class="formula-label">Memory</span>
@@ -532,33 +484,149 @@
 
     <section class="section-pad section-soft" id="findings">
       <div class="section-wrap">
-        <div class="section-kicker">Key findings</div>
+        <div class="section-kicker">Key findings and figures</div>
         <h2 class="section-title">What the experiments reveal</h2>
+        <p class="section-intro"></p>
         <div class="grid-2">
-          <article class="info-card">
+          <article class="info-card finding-card" id="finding-1">
             <div class="icon-box">01</div>
             <h3>Workload scaling is model-dependent</h3>
             <p>Increasing context length generally reduces throughput, but the magnitude varies widely. Longer horizons cause sharp degradation for some models, while others remain comparatively stable. Performance at a single workload configuration is therefore not enough to characterize deployment behavior.</p>
+            <div class="finding-figs"><button type="button" class="finding-fig-btn" data-show-fig="0">Fig. 1 · Absolute throughput</button><button type="button" class="finding-fig-btn" data-show-fig="1">Fig. 2 · Relative throughput</button><button type="button" class="finding-fig-btn" data-show-fig="2">Fig. 3 · Energy per forecast</button></div>
           </article>
-          <article class="info-card">
+          <article class="info-card finding-card" id="finding-2">
             <div class="icon-box">02</div>
             <h3>Smaller models are not necessarily faster or more efficient</h3>
             <p>Models with fewer parameters do not consistently achieve higher throughput or lower EPF, and models in the same architectural family can have very different system costs. Model size and architecture labels are no substitute for measuring throughput and energy under representative workloads.</p>
+            <div class="finding-figs"><button type="button" class="finding-fig-btn" data-show-fig="3">Fig. 4 · Throughput vs. EPF by model size</button></div>
           </article>
-          <article class="info-card">
+          <article class="info-card finding-card" id="finding-3">
             <div class="icon-box">03</div>
             <h3>Accuracy–efficiency trade-offs depend on the forecasting regime</h3>
             <p>No single model is optimal across all workloads. The Pareto-optimal models change with the regime: Moirai-2 and Kairos for Short, TTM-R3, Sundial, and Chronos-2 for Medium, and TTM-R3 and Chronos-2 for Long.</p>
+            <div class="finding-figs"><button type="button" class="finding-fig-btn" data-show-fig="3">Fig. 4 · Short / medium / long regimes</button><a class="finding-fig-btn" href="#alpha-ranking-title">Accuracy ranking in the explorer ↓</a></div>
           </article>
-          <article class="info-card">
+          <article class="info-card finding-card" id="finding-4">
             <div class="icon-box">04</div>
             <h3>Hardware shapes efficiency and operating points</h3>
             <p>Broad scaling trends often persist across platforms, but absolute throughput, EPF, and feasible operating points vary with hardware, and some models cannot run the largest workloads within device memory. A configuration that performs well on a cloud GPU may not stay optimal on workstation or edge hardware.</p>
+            <div class="finding-figs"><button type="button" class="finding-fig-btn" data-show-fig="4">Fig. 5 · Peak GPU memory</button><button type="button" class="finding-fig-btn" data-show-fig="5">Fig. 6 · Throughput and EPF across devices</button></div>
           </article>
         </div>
-        <div class="callout">
+        <div class="callout finding-card" id="finding-t">
           <strong>Key takeaway:</strong> batching generally improves throughput and reduces EPF until model- and hardware-dependent saturation points. These gains are not uniform, and absolute performance and feasible workloads differ across platforms.
+          <div class="finding-figs"><button type="button" class="finding-fig-btn" data-show-fig="5">Fig. 6 · Batch-size scaling across devices</button></div>
         </div>
+
+        <h3 class="findings-figs-head">Figures from the paper</h3>
+        <p class="section-intro">Figures 1–3 are H100 heatmaps over context length and forecast horizon at batch size 512 (Finding 1). Figure 4 compares models by size and forecasting regime (Findings 2 and 3). Figures 5–6 cover memory feasibility and cross-hardware batch scaling.</p>
+
+    <div class="fig-viewer" id="fig-viewer" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Paper figures">
+      <div class="fig-toolbar">
+        <span class="fig-count" id="fig-count" aria-live="polite">Figure 1 of 6</span>
+        <div class="fig-dots" id="fig-dots"></div>
+        <div class="fig-buttons">
+          <button type="button" class="fig-btn" data-fig="prev" aria-label="Previous figure"><span aria-hidden="true">←</span><span class="fig-btn-label">Previous</span></button>
+          <button type="button" class="fig-btn" data-fig="next" aria-label="Next figure"><span class="fig-btn-label">Next</span><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="1">
+        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 absolute throughput heatmap in full size">
+          <img src="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" alt="Heatmaps of absolute throughput for ten models across context lengths and forecast horizons on NVIDIA H100" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Finding 1 · NVIDIA H100 · Workload scaling</span>
+          <h4>Absolute throughput</h4>
+          <p class="fig-caption">Throughput (thousand forecasts per second) at batch size 512 for each model across 7 context lengths (rows) and 9 forecast horizons (columns). Higher is better.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>Throughput spans more than two orders of magnitude across models, from about 55k forecasts/s (Moirai-2 at short context and horizon) to under 1.5k for TempoPFN and TiRex. Moirai-2 is fastest for horizons up to 48 but falls sharply beyond 96, while TTM-R3 holds about 12–50k forecasts/s across the whole grid. Kairos, Sundial, and TiRex are largely insensitive to context length.</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="1">
+        <a class="fig-slide-media" href="static/images/paper_figures/h100_relative_throughput_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 relative throughput heatmap in full size">
+          <img src="static/images/paper_figures/h100_relative_throughput_heatmap.svg" alt="Heatmaps of throughput relative to each model's best configuration on NVIDIA H100" loading="lazy" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Finding 1 · NVIDIA H100 · Normalized scaling</span>
+          <h4>Relative throughput</h4>
+          <p class="fig-caption">Throughput at batch size 512 as a percentage of each model's own best configuration, so workload sensitivity can be compared independently of raw speed.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>Sensitivity differs as much as raw speed does. Sundial keeps at least 45% of its peak everywhere, and Kairos keeps at least 65% for horizons up to 96. TiRex does not depend on context but drops in steps as the horizon grows (to 4% at 720). Moirai-2 is the most horizon-sensitive (3% or less beyond 360), while Chronos-2 and FlowState degrade mainly with context (7–12% at 2,048).</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/h100_relative_throughput_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="1">
+        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_energy_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 energy per forecast heatmap in full size">
+          <img src="static/images/paper_figures/h100_absolute_energy_heatmap.svg" alt="Heatmaps of energy per forecast for ten models across context lengths and forecast horizons on NVIDIA H100" loading="lazy" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Finding 1 · NVIDIA H100 · Energy cost</span>
+          <h4>Energy per forecast</h4>
+          <p class="fig-caption">GPU energy per forecast window (J/forecast) at batch size 512 across the same context-length and forecast-horizon grid. Lower is better.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>TTM-R3, Kairos, and Toto stay at or below about 0.16 J/forecast across the entire grid. TiRex and Moirai-2 become far more expensive as the horizon grows: TiRex reaches about 7.7 J at horizon 720, and Moirai-2 reaches 6.6 J at context 2,048 and horizon 720. For FlowState and TempoPFN, energy grows mainly with context length.</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/h100_absolute_energy_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="2 3">
+        <a class="fig-slide-media" href="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" target="_blank" rel="noopener" aria-label="Open batch 512 throughput and EPF panels in full size">
+          <img src="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" alt="Energy per forecast versus throughput at batch size 512 for short-, medium-, and long-term forecasts, with marker size showing model size" loading="lazy" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Findings 2 &amp; 3 · Batch size 512 · Forecast regimes</span>
+          <h4>Throughput vs. EPF at batch size 512</h4>
+          <p class="fig-caption">Energy per forecast versus throughput on the NVIDIA H100 at batch size 512 for short (context 512, horizon 48), medium (1,024, 360), and long (2,048, 720) workloads. Marker size shows parameter count. The throughput axis is reversed, so faster models appear further left.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>Model size does not predict efficiency. For short-term forecasts, Moirai-2 (11.4M) is fastest and, with Kairos (23M), uses the least energy, but Moirai-2 moves toward the slow, high-energy corner for medium- and long-term forecasts. TTM-R3 (1.4M) leads in the medium and long regimes, while the 200M-parameter TimesFM 2.5 sits mid-pack. TiRex (35M) and TempoPFN (38M) are consistently among the slowest and most energy-intensive.</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="4">
+        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_memory_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 peak memory heatmap in full size">
+          <img src="static/images/paper_figures/h100_absolute_memory_heatmap.svg" alt="Heatmaps of peak GPU memory for ten models across context lengths and forecast horizons on NVIDIA H100" loading="lazy" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Finding 4 · NVIDIA H100 · Memory footprint</span>
+          <h4>Peak GPU memory</h4>
+          <p class="fig-caption">Peak GPU memory (GB) observed during inference at batch size 512 for each context-length and forecast-horizon configuration.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>Memory needs range from about 0.1 GB (TTM-R3, and Moirai-2 at short horizons) to 53 GB (FlowState at context 2,048). FlowState and TempoPFN grow steeply with context length; TempoPFN needs 36 GB at context 2,048, and its longer horizons at that context are not reported. TiRex and Kairos stay at about 1 GB across the grid, which makes them easier to fit on memory-constrained devices.</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/h100_absolute_memory_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-slide" aria-roledescription="slide" data-findings="4 t">
+        <a class="fig-slide-media" href="static/images/paper_figures/combined_per_device_throughput_energy.svg" target="_blank" rel="noopener" aria-label="Open cross-device throughput and energy figure in full size">
+          <img src="static/images/paper_figures/combined_per_device_throughput_energy.svg" alt="Throughput and energy per forecast versus batch size for ten models on four hardware platforms" loading="lazy" decoding="async">
+        </a>
+        <figcaption>
+          <span class="fig-meta">Finding 4 &amp; key takeaway · Cross-platform · Batch-size scaling</span>
+          <h4>Throughput and energy across devices</h4>
+          <p class="fig-caption">Throughput (top) and energy per forecast (bottom) as a function of batch size (1 to 4,096) on Jetson AGX Orin, NVIDIA H100, RTX 5090, and RTX A6000, for context length 512 and horizon 96. Both axes are logarithmic.</p>
+          <div class="fig-inference">
+            <strong>What it shows</strong>
+            <p>On every platform, throughput rises almost linearly with batch size until it levels off at a point that depends on the model and the device, and EPF falls as a mirror image. TTM-R3 leads at small batches; Kairos keeps scaling the longest and reaches the lowest EPF at the largest batches. TiRex has the highest EPF throughout. Peak throughput on the Jetson AGX Orin is more than an order of magnitude below the H100.</p>
+          </div>
+          <a class="figure-source" href="static/images/paper_figures/combined_per_device_throughput_energy.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+    </div>
       </div>
     </section>
 
@@ -618,7 +686,7 @@
                   </table>
                 </div>
                 <div id="alpha-status" class="ranker-status" role="status" aria-live="polite">Composite ranking combines hardware-specific throughput with representative GIFT-Eval accuracy.</div>
-                <p class="ranker-note">Throughput is min–max normalized (higher is better); MASE is normalized in reverse (lower is better). MASE is aggregated once per model for each broad Short/Medium/Long regime. The regime is chosen from the selected forecast horizon using GIFT-Eval horizon families: Short (H ≤ 48), Medium (48 &lt; H ≤ 480), and Long (480 &lt; H ≤ 720). It is a representative accuracy reference, not an exact per-workload score; accuracy can vary with domain, dataset, and sampling frequency. Throughput remains specific to the selected hardware and workload.</p>
+                <p class="ranker-note">Throughput is min–max normalized (higher is better); MASE is normalized in reverse (lower is better). MASE is aggregated once per model for each broad Short/Medium/Long regime. As in the paper, the regime is chosen from the selected forecast horizon using GIFT-Eval horizon families: Short (H ≤ 48), Medium (48 &lt; H ≤ 480), and Long (480 &lt; H ≤ 720). The context length does not affect the accuracy reference. It is a representative accuracy reference, not an exact per-workload score; accuracy can vary with domain, dataset, and sampling frequency. Throughput remains specific to the selected hardware and workload.</p>
               </div>
             </section>
             <div id="ranker-status" class="ranker-status" role="status" aria-live="polite">Loading JSON result files from the manifest.</div>
@@ -663,126 +731,7 @@
   </div>
 </section>
 
-<section class="section-pad" id="results">
-  <div class="section-wrap">
-    <div class="section-kicker">Figures</div>
-    <h2 class="section-title">Results at a Glance</h2>
-    <p class="section-intro">
-      Six figures from the ForecastPowerBench paper. The four H100 heatmaps show how context length and forecast
-      horizon affect throughput, energy, and memory; the last two compare models across hardware platforms and
-      batch sizes.
-    </p>
-
-    <div class="fig-viewer" id="fig-viewer" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Paper figures">
-      <div class="fig-toolbar">
-        <span class="fig-count" id="fig-count" aria-live="polite">Figure 1 of 6</span>
-        <div class="fig-dots" id="fig-dots"></div>
-        <div class="fig-buttons">
-          <button type="button" class="fig-btn" data-fig="prev" aria-label="Previous figure"><span aria-hidden="true">←</span><span class="fig-btn-label">Previous</span></button>
-          <button type="button" class="fig-btn" data-fig="next" aria-label="Next figure"><span class="fig-btn-label">Next</span><span aria-hidden="true">→</span></button>
-        </div>
-      </div>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 absolute throughput heatmap in full size">
-          <img src="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" alt="Heatmaps of absolute throughput for ten models across context lengths and forecast horizons on NVIDIA H100" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">NVIDIA H100 · Workload scaling</span>
-          <h4>Absolute throughput</h4>
-          <p class="fig-caption">Throughput (thousand forecasts per second) at batch size 512 for each model across 7 context lengths (rows) and 9 forecast horizons (columns). Higher is better.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>Throughput spans more than two orders of magnitude across models, from about 55k forecasts/s (Moirai-2 at short context and horizon) to under 1.5k for TempoPFN and TiRex. Moirai-2 is fastest for horizons up to 48 but falls sharply beyond 96, while TTM-R3 holds about 12–50k forecasts/s across the whole grid. Kairos, Sundial, and TiRex are largely insensitive to context length.</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/h100_absolute_throughput_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_energy_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 energy per forecast heatmap in full size">
-          <img src="static/images/paper_figures/h100_absolute_energy_heatmap.svg" alt="Heatmaps of energy per forecast for ten models across context lengths and forecast horizons on NVIDIA H100" loading="lazy" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">NVIDIA H100 · Energy cost</span>
-          <h4>Energy per forecast</h4>
-          <p class="fig-caption">GPU energy per forecast window (J/forecast) at batch size 512 across the same context-length and forecast-horizon grid. Lower is better.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>TTM-R3, Kairos, and Toto stay at or below about 0.16 J/forecast across the entire grid. TiRex and Moirai-2 become far more expensive as the horizon grows: TiRex reaches about 7.7 J at horizon 720, and Moirai-2 reaches 6.6 J at context 2,048 and horizon 720. For FlowState and TempoPFN, energy grows mainly with context length.</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/h100_absolute_energy_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/h100_absolute_memory_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 peak memory heatmap in full size">
-          <img src="static/images/paper_figures/h100_absolute_memory_heatmap.svg" alt="Heatmaps of peak GPU memory for ten models across context lengths and forecast horizons on NVIDIA H100" loading="lazy" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">NVIDIA H100 · Memory footprint</span>
-          <h4>Peak GPU memory</h4>
-          <p class="fig-caption">Peak GPU memory (GB) observed during inference at batch size 512 for each context-length and forecast-horizon configuration.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>Memory needs range from about 0.1 GB (TTM-R3, and Moirai-2 at short horizons) to 53 GB (FlowState at context 2,048). FlowState and TempoPFN grow steeply with context length; TempoPFN needs 36 GB at context 2,048, and its longer horizons at that context are not reported. TiRex and Kairos stay at about 1 GB across the grid, which makes them easier to fit on memory-constrained devices.</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/h100_absolute_memory_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/h100_relative_throughput_heatmap.svg" target="_blank" rel="noopener" aria-label="Open H100 relative throughput heatmap in full size">
-          <img src="static/images/paper_figures/h100_relative_throughput_heatmap.svg" alt="Heatmaps of throughput relative to each model's best configuration on NVIDIA H100" loading="lazy" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">NVIDIA H100 · Normalized scaling</span>
-          <h4>Relative throughput</h4>
-          <p class="fig-caption">Throughput at batch size 512 as a percentage of each model's own best configuration, so workload sensitivity can be compared independently of raw speed.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>Sensitivity differs as much as raw speed does. Sundial keeps at least 45% of its peak everywhere, and Kairos keeps at least 65% for horizons up to 96. TiRex does not depend on context but drops in steps as the horizon grows (to 4% at 720). Moirai-2 is the most horizon-sensitive (3% or less beyond 360), while Chronos-2 and FlowState degrade mainly with context (7–12% at 2,048).</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/h100_relative_throughput_heatmap.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/combined_per_device_throughput_energy.svg" target="_blank" rel="noopener" aria-label="Open cross-device throughput and energy figure in full size">
-          <img src="static/images/paper_figures/combined_per_device_throughput_energy.svg" alt="Throughput and energy per forecast versus batch size for ten models on four hardware platforms" loading="lazy" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">Cross-platform · Batch-size scaling</span>
-          <h4>Throughput and energy across devices</h4>
-          <p class="fig-caption">Throughput (top) and energy per forecast (bottom) as a function of batch size (1 to 4,096) on Jetson AGX Orin, NVIDIA H100, RTX 5090, and RTX A6000, for context length 512 and horizon 96. Both axes are logarithmic.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>On every platform, throughput rises almost linearly with batch size until it levels off at a point that depends on the model and the device, and EPF falls as a mirror image. TTM-R3 leads at small batches; Kairos keeps scaling the longest and reaches the lowest EPF at the largest batches. TiRex has the highest EPF throughout. Peak throughput on the Jetson AGX Orin is more than an order of magnitude below the H100.</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/combined_per_device_throughput_energy.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-
-      <figure class="fig-slide" aria-roledescription="slide">
-        <a class="fig-slide-media" href="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" target="_blank" rel="noopener" aria-label="Open batch 512 throughput and EPF panels in full size">
-          <img src="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" alt="Energy per forecast versus throughput at batch size 512 for short-, medium-, and long-term forecasts, with marker size showing model size" loading="lazy" decoding="async">
-        </a>
-        <figcaption>
-          <span class="fig-meta">Batch size 512 · Forecast regimes</span>
-          <h4>Throughput vs. EPF at batch size 512</h4>
-          <p class="fig-caption">Energy per forecast versus throughput on the NVIDIA H100 at batch size 512 for short (context 512, horizon 48), medium (1,024, 360), and long (2,048, 720) workloads. Marker size shows parameter count. The throughput axis is reversed, so faster models appear further left.</p>
-          <div class="fig-inference">
-            <strong>What it shows</strong>
-            <p>Model size does not predict efficiency. For short-term forecasts, Moirai-2 (11.4M) is fastest and, with Kairos (23M), uses the least energy, but Moirai-2 moves toward the slow, high-energy corner for medium- and long-term forecasts. TTM-R3 (1.4M) leads in the medium and long regimes, while the 200M-parameter TimesFM 2.5 sits mid-pack. TiRex (35M) and TempoPFN (38M) are consistently among the slowest and most energy-intensive.</p>
-          </div>
-          <a class="figure-source" href="static/images/paper_figures/batch512_throughput_epf_vertical_panels.svg" target="_blank" rel="noopener">Open full-size SVG <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="section-pad section-soft" id="reproducibility">
+<section class="section-pad" id="reproducibility">
       <div class="section-wrap">
         <div class="section-kicker">Reproducibility</div>
         <h2 class="section-title">Reproduce paper results</h2>
@@ -854,6 +803,11 @@
         });
         dots.forEach((dot, n) => dot.setAttribute('aria-current', n === current ? 'true' : 'false'));
         count.textContent = 'Figure ' + (current + 1) + ' of ' + slides.length;
+        // Highlight the findings this figure supports.
+        const linked = (slides[current].dataset.findings || '').split(' ');
+        document.querySelectorAll('.finding-card').forEach((card) => {
+          card.classList.toggle('is-linked', linked.includes(card.id.replace('finding-', '')));
+        });
         // Warm up the next image so the following click feels instant.
         const nextImg = slides[(current + 1) % slides.length].querySelector('img');
         if (nextImg) nextImg.loading = 'eager';
@@ -864,6 +818,15 @@
       viewer.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
+      });
+
+      // Figure links on the finding cards open that figure in the viewer.
+      document.querySelectorAll('[data-show-fig]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          show(Number(btn.dataset.showFig));
+          viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          viewer.focus({ preventScroll: true });
+        });
       });
 
       viewer.classList.add('is-ready');
